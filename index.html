@@ -1,0 +1,992 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CryoMilk — Interactive Milk Cryoscopy &amp; Dairy QC Learning Platform</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f0f9ff;
+      --ivory: #fdfcf8;
+      --navy: #0f2942;
+      --navy-soft: #1e3a5f;
+      --brand: #0284c7;
+      --brand-hover: #0369a1;
+      --brand-light: #e0f2fe;
+      --gold: #c59b27;
+      --gold-soft: #fef9c3;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --success: #059669;
+      --danger: #dc2626;
+      --radius: 16px;
+      --radius-lg: 24px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 25px -5px rgba(15, 41, 66, 0.08), 0 8px 10px -6px rgba(15, 41, 66, 0.04);
+      --shadow-lg: 0 20px 45px -12px rgba(15, 41, 66, 0.16);
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header / Navbar */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 68px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--brand), #06b6d4);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover { color: var(--brand); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.24);
+    }
+    .btn-primary:hover { background: var(--brand-hover); transform: translateY(-1px); }
+    .btn-navy {
+      background: var(--navy);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(15, 41, 66, 0.2);
+    }
+    .btn-navy:hover { background: var(--navy-soft); transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--navy);
+      border-color: var(--border);
+    }
+    .btn-secondary:hover { border-color: #cbd5e1; background: #f8fafc; }
+    .btn-block { width: 100%; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 72px;
+      background: radial-gradient(circle at 85% 15%, rgba(14, 165, 233, 0.14), transparent 45%),
+                  linear-gradient(180deg, #f0f9ff 0%, #f8fafc 100%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--brand-light);
+      color: var(--brand-hover);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      margin: 0 0 16px;
+      font-size: clamp(2rem, 4.4vw, 3.1rem);
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+    }
+    .hero h1 span { color: var(--brand); }
+    .hero-sub {
+      margin: 0 0 28px;
+      font-size: 1.05rem;
+      color: var(--muted);
+      max-width: 560px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      padding-top: 20px;
+      border-top: 1px solid #dbeafe;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .hero-facts strong {
+      display: block;
+      color: var(--navy);
+      font-family: var(--mono);
+      font-size: 0.95rem;
+    }
+
+    /* Hero Visual Preview Card */
+    .preview-card {
+      background: var(--navy);
+      color: #f8fafc;
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+    .preview-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .preview-dots { display: flex; gap: 6px; }
+    .preview-dots i {
+      width: 10px; height: 10px; border-radius: 50%; display: block;
+      background: rgba(255, 255, 255, 0.25);
+    }
+    .preview-dots i:first-child { background: #38bdf8; }
+    .preview-badge {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.14);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .preview-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .metric-box {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .metric-box small {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+    .metric-box strong {
+      font-family: var(--mono);
+      font-size: 1.25rem;
+      color: #38bdf8;
+    }
+    .preview-cert {
+      background: var(--ivory);
+      color: var(--navy);
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .preview-cert-title {
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--navy);
+    }
+    .preview-cert-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .gold-pill {
+      background: var(--navy);
+      color: var(--ivory);
+      border: 1.5px solid var(--gold);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Sections */
+    .section { padding: 72px 0; }
+    .section-alt {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 48px;
+    }
+    .section-head h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.6rem, 3vw, 2.25rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    /* Grids & Cards */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 24px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 26px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #bae6fd;
+    }
+    .card-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid #bae6fd;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    /* Target Market List */
+    .audience-list {
+      list-style: none;
+      padding: 0;
+      margin: 16px 0 0;
+      display: grid;
+      gap: 8px;
+    }
+    .audience-list li {
+      font-size: 0.88rem;
+      color: var(--ink);
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .audience-list li::before {
+      content: "✓";
+      color: var(--brand);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Pricing */
+    .pricing-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 30px 26px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      position: relative;
+    }
+    .pricing-card.featured {
+      border-color: var(--brand);
+      box-shadow: var(--shadow-lg);
+      background: linear-gradient(180deg, #f8fcff 0%, #ffffff 40%);
+    }
+    .plan-badge {
+      position: absolute;
+      top: -13px;
+      right: 22px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--gold);
+    }
+    .plan-name {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin: 0 0 6px;
+    }
+    .plan-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin: 0 0 20px;
+      min-height: 42px;
+    }
+    .plan-price {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 20px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .plan-price strong {
+      font-size: 2.1rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+    .plan-price span {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .plan-features {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 26px;
+      display: grid;
+      gap: 10px;
+      flex: 1;
+    }
+    .plan-features li {
+      font-size: 0.9rem;
+      color: var(--ink);
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+    }
+    .plan-features li::before {
+      content: "✓";
+      color: var(--success);
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .pricing-note {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* CTA Band */
+    .cta-band {
+      background: linear-gradient(135deg, var(--navy) 0%, #0c4a6e 100%);
+      color: #fff;
+      border-radius: var(--radius-lg);
+      padding: 48px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-lg);
+    }
+    .cta-band h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 800;
+    }
+    .cta-band p {
+      margin: 0 auto 26px;
+      max-width: 580px;
+      color: #bae6fd;
+      font-size: 0.98rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 36px 0;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      max-width: 480px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 28px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 18px;
+      right: 18px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-close:hover { background: var(--border); color: var(--ink); }
+    .modal-card h3 {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+    .modal-sub {
+      margin: 0 0 20px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+    .form-control {
+      width: 100%;
+      font: inherit;
+      font-size: 0.92rem;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.16);
+    }
+    .form-error {
+      color: var(--danger);
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin: 0 0 12px;
+      display: none;
+    }
+    .form-error.show { display: block; }
+    .demo-success {
+      display: none;
+      text-align: center;
+      padding: 12px 0;
+    }
+    .demo-success.show { display: block; }
+    .demo-success-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: var(--success);
+      font-size: 1.6rem;
+      display: grid;
+      place-items: center;
+    }
+
+    @media (min-width: 768px) {
+      .nav-links { display: flex; }
+      .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 48px; }
+      .hero { padding: 84px 0 92px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m0-18l-3 3m3-3l3 3m-3 15l-3-3m3 3l3-3M3 12h18M3 12l3-3m-3 3l3 3m15-3l-3-3m3 3l-3 3" />
+          </svg>
+        </span>
+        <span>CryoMilk</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary Navigation">
+        <a href="#advantages">Key Advantages</a>
+        <a href="#target-market">Target Market</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+
+      <button type="button" class="btn btn-primary" data-open-demo="General Demo">Request Demo</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">❄️ Dairy Quality Control &amp; Cryoscopy LMS</span>
+          <h1>Master <span>Milk Cryoscopy</span> &amp; Adulteration Detection, Hands-Free</h1>
+          <p class="hero-sub">
+            CryoMilk transforms freezing point depression theory into an interactive virtual laboratory—combining real-time cryoscope simulation, dairy numeracy tools, webcam gesture assessment, and verified E-Certification.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-open-demo="General Demo">Request a Live Demo</button>
+            <a href="#pricing" class="btn btn-secondary">View Pricing Plans</a>
+          </div>
+          <div class="hero-facts">
+            <div>
+              <strong>−0.512 to −0.550 °C</strong>
+              Normal Cow Milk Range
+            </div>
+            <div>
+              <strong>6 Milestones</strong>
+              0–100% LMS Progress Tracking
+            </div>
+            <div>
+              <strong>≥ 70% Pass</strong>
+              Verified E-Certificate
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-card" aria-label="CryoMilk platform capability overview">
+          <div class="preview-top">
+            <div class="preview-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="preview-badge">LIVE CRYOSCOPE + LMS</span>
+          </div>
+          <div class="preview-metrics">
+            <div class="metric-box">
+              <small>Depression (ΔT<sub>f</sub>)</small>
+              <strong>0.522 °C</strong>
+            </div>
+            <div class="metric-box">
+              <small>Est. Molality (m)</small>
+              <strong>0.282 m</strong>
+            </div>
+            <div class="metric-box">
+              <small>Colligative Formula</small>
+              <strong>ΔT<sub>f</sub> = i · K<sub>f</sub> · m</strong>
+            </div>
+            <div class="metric-box">
+              <small>Gesture Control</small>
+              <strong>1–4 Fingers + 👍</strong>
+            </div>
+          </div>
+          <div class="preview-cert">
+            <div>
+              <div class="preview-cert-title">Certificate of Completion</div>
+              <div class="preview-cert-sub">Milk Cryoscopy &amp; Adulteration Detection</div>
+            </div>
+            <span class="gold-pill">DISTINCTION</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="advantages" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Key Advantages of CryoMilk</h2>
+          <p>Designed to bridge classroom dairy chemistry with practical quality control decision-making—without requiring expensive physical cryoscope hardware for every learner.</p>
+        </div>
+
+        <div class="grid-4">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🔬</div>
+            <h3>Live Cryoscope Simulator</h3>
+            <p>Visualize how added water dilutes dissolved lactose and minerals, shifting freezing point depression (ΔT<sub>f</sub>) and molality in real time with an interactive Freeze Test.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🧮</div>
+            <h3>Calculators &amp; Practice Bench</h3>
+            <p>Built-in calculators for ΔT<sub>f</sub>, % Added Water, and solute mass—paired with randomized dairy QC samples, progressive hints, and instant numeric diagnostics.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🖐️</div>
+            <h3>Hands-Free Gesture Quiz</h3>
+            <p>Unique webcam hand-tracking lets learners answer questions using 1–4 fingers and 👍 Thumbs Up—ideal for lab environments—with seamless mouse and keyboard fallback.</p>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🏅</div>
+            <h3>LMS Tracking &amp; E-Certificate</h3>
+            <p>Persistent 0–100% progress tracking across 6 milestones, a randomized Final Assessment, and a downloadable navy-and-gold E-Certificate with Merit, Distinction, and High Distinction tiers.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="target-market" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Built for Every Stage of Dairy Education &amp; QC</h2>
+          <p>Whether you are teaching undergraduate food science or onboarding new quality control technicians, CryoMilk adapts to your workflow.</p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🎓</div>
+            <h3>Students</h3>
+            <p>Food science, biotechnology, and dairy technology students who need visual intuition and calculation confidence.</p>
+            <ul class="audience-list">
+              <li>Self-paced interactive notes &amp; dry-matter breakdown</li>
+              <li>Step-by-step hints for added-water &amp; molality math</li>
+              <li>Downloadable E-Certificate upon passing the Final Assessment</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">👩‍🏫</div>
+            <h3>Lecturers &amp; Academics</h3>
+            <p>University faculty seeking structured, engaging digital lab modules with measurable student completion.</p>
+            <ul class="audience-list">
+              <li>Structured 6-milestone learning flow (Learning → Activity → Assessment)</li>
+              <li>Randomized final exam with hints disabled</li>
+              <li>Engaging classroom demos including Cold Room dark mode</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <div class="card-icon" aria-hidden="true">🏭</div>
+            <h3>Dairy QC Trainees</h3>
+            <p>Entry-level laboratory technicians and dairy plant trainees learning raw milk screening standards.</p>
+            <ul class="audience-list">
+              <li>Practice identifying pure, borderline, and adulterated milk batches</li>
+              <li>Hands-free gesture mode suited for clean-bench workflows</li>
+              <li>Verified completion credential with unique Certificate ID</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Simple, Transparent Pricing Strategy</h2>
+          <p>Flexible licensing tiers designed for individual learners, educators, and full university or dairy plant cohorts.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="pricing-card">
+            <h3 class="plan-name">Free</h3>
+            <p class="plan-desc">For individual students exploring milk cryoscopy and practicing core calculations.</p>
+            <div class="plan-price">
+              <strong>RM 0</strong>
+              <span>/ forever</span>
+            </div>
+            <ul class="plan-features">
+              <li>Interactive Notes &amp; Milk Composition Guide</li>
+              <li>Live Cryoscope Simulator &amp; Freeze Test</li>
+              <li>FPD, % Added Water &amp; Solute Mass Calculators</li>
+              <li>Dairy QC Practice Bench with hints</li>
+              <li>Practice Gesture Quiz sets</li>
+            </ul>
+            <button type="button" class="btn btn-secondary btn-block" data-open-demo="Free Plan">Request Free Access</button>
+          </div>
+
+          <div class="pricing-card featured">
+            <span class="plan-badge">Most Popular</span>
+            <h3 class="plan-name">Pro</h3>
+            <p class="plan-desc">For dedicated learners and educators who want full LMS tracking and official certification.</p>
+            <div class="plan-price">
+              <strong>RM 29</strong>
+              <span>/ month</span>
+            </div>
+            <ul class="plan-features">
+              <li>Everything in Free</li>
+              <li>Persistent 0–100% LMS Progress Tracking (6 milestones)</li>
+              <li>Randomized Final Assessment (hints disabled)</li>
+              <li>Verified Navy-and-Gold E-Certificate (PNG &amp; PDF)</li>
+              <li>Dynamic Merit, Distinction &amp; High Distinction tiers</li>
+            </ul>
+            <button type="button" class="btn btn-primary btn-block" data-open-demo="Pro Plan">Request Pro Demo</button>
+          </div>
+
+          <div class="pricing-card">
+            <h3 class="plan-name">Institutional</h3>
+            <p class="plan-desc">For universities, faculties, and dairy processing plants training entire cohorts.</p>
+            <div class="plan-price">
+              <strong>Custom</strong>
+              <span>/ semester or annual</span>
+            </div>
+            <ul class="plan-features">
+              <li>Everything in Pro for unlimited cohort seats</li>
+              <li>Course code &amp; syllabus alignment (e.g., Dairy Products Technology)</li>
+              <li>Centralized MySQL progress &amp; certificate verification records</li>
+              <li>Dedicated onboarding &amp; lecturer walkthrough session</li>
+              <li>Priority technical support</li>
+            </ul>
+            <button type="button" class="btn btn-navy btn-block" data-open-demo="Institutional Plan">Contact for Institutional</button>
+          </div>
+        </div>
+
+        <p class="pricing-note">
+          * Indicative pricing strategy proposed for academic pilot and commercial licensing. Contact our team for tailored university or industry quotes.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="cta-band">
+          <h2>Ready to Bring CryoMilk to Your Classroom or QC Lab?</h2>
+          <p>Schedule a guided walkthrough of the live cryoscope simulator, hands-free gesture quiz, and LMS certification workflow.</p>
+          <button type="button" class="btn btn-primary" data-open-demo="Guided Walkthrough">Request Demo Now</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <strong>CryoMilk</strong> • Interactive Milk Cryoscopy &amp; Adulteration Detection Platform • Dairy Products Technology
+    </div>
+  </footer>
+
+  <!-- Request Demo Modal -->
+  <div id="demo-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="demo-modal-title">
+    <div class="modal-card">
+      <button type="button" id="demo-close-btn" class="modal-close" aria-label="Close modal">✕</button>
+
+      <div id="demo-form-wrap">
+        <h3 id="demo-modal-title">Request a CryoMilk Demo</h3>
+        <p class="modal-sub">Tell us a bit about your class or dairy QC team and we will arrange a walkthrough.</p>
+
+        <form id="demo-form" novalidate>
+          <div class="form-group">
+            <label for="demo-name">Full Name *</label>
+            <input id="demo-name" type="text" class="form-control" placeholder="e.g., Ahmad Bin Abu" required />
+          </div>
+          <div class="form-group">
+            <label for="demo-email">Work or Student Email *</label>
+            <input id="demo-email" type="email" class="form-control" placeholder="e.g., name@university.edu.my" required />
+          </div>
+          <div class="form-group">
+            <label for="demo-org">Institution / Organization *</label>
+            <input id="demo-org" type="text" class="form-control" placeholder="e.g., Faculty of Bioresources &amp; Food Industry" required />
+          </div>
+          <div class="form-group">
+            <label for="demo-role">Your Role</label>
+            <select id="demo-role" class="form-control">
+              <option value="Lecturer / Academic">Lecturer / Academic</option>
+              <option value="Student">Student</option>
+              <option value="Dairy QC Trainee / Industry">Dairy QC Trainee / Industry</option>
+              <option value="Institution Administrator">Institution Administrator</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="demo-plan">Interested Tier</label>
+            <select id="demo-plan" class="form-control">
+              <option value="General Demo">General Demo</option>
+              <option value="Free Plan">Free Plan</option>
+              <option value="Pro Plan">Pro Plan</option>
+              <option value="Institutional Plan">Institutional Plan</option>
+              <option value="Guided Walkthrough">Guided Walkthrough</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="demo-notes">Notes (Optional)</label>
+            <textarea id="demo-notes" rows="2" class="form-control" placeholder="Estimated cohort size or preferred demo date..."></textarea>
+          </div>
+
+          <p id="demo-error" class="form-error" role="alert"></p>
+          <button type="submit" class="btn btn-primary btn-block">Submit Demo Request</button>
+        </form>
+      </div>
+
+      <div id="demo-success" class="demo-success">
+        <div class="demo-success-icon" aria-hidden="true">✓</div>
+        <h3>Demo Request Received</h3>
+        <p id="demo-success-msg" class="modal-sub"></p>
+        <button type="button" id="demo-done-btn" class="btn btn-navy">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const modal = document.getElementById('demo-modal');
+      const closeBtn = document.getElementById('demo-close-btn');
+      const doneBtn = document.getElementById('demo-done-btn');
+      const formWrap = document.getElementById('demo-form-wrap');
+      const form = document.getElementById('demo-form');
+      const planSelect = document.getElementById('demo-plan');
+      const errorEl = document.getElementById('demo-error');
+      const successEl = document.getElementById('demo-success');
+      const successMsg = document.getElementById('demo-success-msg');
+
+      function openModal(plan) {
+        form.reset();
+        errorEl.textContent = '';
+        errorEl.classList.remove('show');
+        formWrap.style.display = 'block';
+        successEl.classList.remove('show');
+        if (plan) {
+          for (const opt of planSelect.options) {
+            if (opt.value === plan) { planSelect.value = plan; break; }
+          }
+        }
+        modal.classList.add('open');
+        document.getElementById('demo-name').focus();
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-open-demo]').forEach(btn => {
+        btn.addEventListener('click', () => openModal(btn.getAttribute('data-open-demo')));
+      });
+
+      closeBtn.addEventListener('click', closeModal);
+      doneBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+      });
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('demo-name').value.trim();
+        const email = document.getElementById('demo-email').value.trim();
+        const org = document.getElementById('demo-org').value.trim();
+        const plan = planSelect.value;
+
+        if (!name || !email || !org) {
+          errorEl.textContent = 'Please fill in your name, email, and institution/organization.';
+          errorEl.classList.add('show');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          errorEl.textContent = 'Please enter a valid email address.';
+          errorEl.classList.add('show');
+          return;
+        }
+
+        errorEl.classList.remove('show');
+        formWrap.style.display = 'none';
+        successMsg.textContent = `Thank you, ${name}! Your inquiry for the ${plan} (${org}) has been recorded. We will reach out to ${email} shortly.`;
+        successEl.classList.add('show');
+      });
+    })();
+  </script>
+</body>
+</html>
